@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from app import pages
+from app import history
 from app import auth
 from app import payment_methods, subscriptions
 from app import pricing
@@ -36,6 +37,7 @@ def health():
 
 app.include_router(auth.router)
 app.include_router(pricing.router)
+app.include_router(history.router)
 
 app.include_router(payment_methods.router)
 app.include_router(subscriptions.router)
