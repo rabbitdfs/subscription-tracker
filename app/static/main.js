@@ -30,7 +30,11 @@ async function loadAll() {
   cards = await api("GET", "/api/payment-methods");
   const subscriptions = await api("GET", "/api/subscriptions");
   const summary = await api("GET", "/api/summary");
+  const upcoming = await api("GET", "/api/charges/upcoming?days=7");
+  const history = await api("GET", "/api/charges/history?months=12");
   showSummary(summary);
+  showUpcoming(upcoming);
+  showHistory(history);
   showSubscriptions(subscriptions);
   showCards();
   fillCardSelect();
@@ -50,6 +54,50 @@ function showSummary(summary) {
   if (summary.is_stale) info += ", курс устарел";
   $("rate-info").textContent = info;
   $("rate-info").className = summary.is_approx || summary.is_stale ? "warning" : "muted";
+}
+
+
+// ---------- Ближайшие списания и история ----------
+
+const monthNames = ["январь", "февраль", "март", "апрель", "май", "июнь",
+  "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+
+function showUpcoming(upcoming) {
+  const tbody = $("upcoming");
+  tbody.innerHTML = "";
+  $("no-upcoming").hidden = upcoming.items.length > 0;
+
+  for (const item of upcoming.items) {
+    const row = tbody.insertRow();
+    row.insertCell().textContent = formatDate(item.date);
+    row.insertCell().textContent = item.name;
+    row.insertCell().textContent = money(item.amount) + " " + item.currency;
+    row.insertCell().textContent = item.price_rub === null ? "нет курса" : money(item.price_rub) + " ₽";
+    row.insertCell().textContent = item.card;
+  }
+  $("upcoming-total").textContent = money(upcoming.total_rub) + " ₽";
+
+  // Сколько долларов должно быть на каждой иностранной карте
+  const list = $("upcoming-usd");
+  list.innerHTML = "";
+  for (const card of upcoming.usd_on_cards) {
+    const item = document.createElement("li");
+    item.textContent = "На карте «" + card.card + "» должно быть " + money(card.usd) + " $";
+    list.append(item);
+  }
+}
+
+function showHistory(history) {
+  const tbody = $("history");
+  tbody.innerHTML = "";
+  $("no-history").hidden = history.length > 0;
+
+  for (const month of history) {
+    const [year, number] = month.month.split("-"); // "2026-11" -> "2026", "11"
+    const row = tbody.insertRow();
+    row.insertCell().textContent = monthNames[Number(number) - 1] + " " + year;
+    row.insertCell().textContent = money(month.total_rub) + " ₽";
+  }
 }
 
 // ---------- Подписки ----------
