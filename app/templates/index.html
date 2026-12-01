@@ -8,6 +8,34 @@
   <p id="rate-info" class="muted"></p>
 </section>
 
+
+<section class="card">
+  <h2>Спишется в ближайшие 7 дней</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Дата</th><th>Название</th><th>Цена</th><th>В рублях</th><th>Карта</th></tr>
+      </thead>
+      <tbody id="upcoming"></tbody>
+    </table>
+  </div>
+  <p id="no-upcoming" class="muted" hidden>В ближайшие 7 дней списаний нет.</p>
+  <p>Всего: <b id="upcoming-total">…</b></p>
+  <ul id="upcoming-usd"></ul>
+</section>
+
+<section class="card">
+  <h2>Сколько потрачено по месяцам</h2>
+  <table>
+    <thead>
+      <tr><th>Месяц</th><th>Потрачено</th></tr>
+    </thead>
+    <tbody id="history"></tbody>
+  </table>
+  <p id="no-history" class="muted" hidden>Списаний пока не было.</p>
+</section>
+
+
 <section class="card">
   <h2>Подписки</h2>
   <div class="table-wrap">
