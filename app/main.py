@@ -9,6 +9,7 @@ from app import history
 from app import auth
 from app import payment_methods, subscriptions
 from app import pricing
+from app import upcoming
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("app")
@@ -41,3 +42,4 @@ app.include_router(history.router)
 
 app.include_router(payment_methods.router)
 app.include_router(subscriptions.router)
+app.include_router(upcoming.router)
