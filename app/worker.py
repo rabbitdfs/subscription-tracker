@@ -51,9 +51,9 @@ def next_charge_date(day: date, period: str) -> date:
 
 def make_charge(subscription: Subscription, card: PaymentMethod, rates: Rates) -> Charge | None:
     price = price_rub(subscription, card, rates)
-    if price is None:
-        return None
     amount = Decimal(subscription.amount_minor) / 100
+    if price is None or amount == 0:
+        return None
     return Charge(
         subscription_id=subscription.id,
         charge_date=subscription.next_charge_date,
