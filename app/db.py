@@ -6,7 +6,6 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 # Адрес базы с паролем берем из файла .env
 load_dotenv()
-password = "Xk28vQ91"
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/subscriptions"
