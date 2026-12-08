@@ -9,4 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t subscription-tracker .
+      - run: docker compose build
+      - run: docker compose up -d web worker
+      - run: curl -f --retry 15 --retry-all-errors --retry-delay 2 http://localhost:8000/health
+      - if: always()
+        run: docker compose logs
