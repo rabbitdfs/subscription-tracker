@@ -1,6 +1,7 @@
 # Учет подписок с пересчетом по курсам
 
 [![CI](https://github.com/rabbitdfs/subscription-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/rabbitdfs/subscription-tracker/actions/workflows/ci.yml)
+[![Docker](https://github.com/rabbitdfs/subscription-tracker/actions/workflows/docker.yml/badge.svg)](https://github.com/rabbitdfs/subscription-tracker/actions/workflows/docker.yml)
 
 Курсовой проект по дисциплине "Конструирование программного обеспечения", СПбПУ.
 
@@ -521,7 +522,7 @@ flowchart LR
 
 ### Как запустить
 
-Нужны Python 3.12 и PostgreSQL. На этапе 8 все это заменит одна команда `docker compose up`.
+Проще всего запустить в Docker одной командой, смотри раздел «Этап 6. Сборка в Docker». Ниже запуск без Docker, для разработки: нужны Python 3.12 и PostgreSQL.
 
 1. Создать в PostgreSQL пустую базу `subscriptions`.
 2. Скопировать файл `.env.example` в `.env` и вписать туда свой пароль от PostgreSQL.
@@ -657,3 +658,36 @@ flowchart LR
 | Данные для нагрузочного теста | Никита | [#59](https://github.com/rabbitdfs/subscription-tracker/pull/59) |
 | Нагрузочный тест | Артём | [#72](https://github.com/rabbitdfs/subscription-tracker/pull/72) |
 | Тестовая база в CI | Мирослав | [#73](https://github.com/rabbitdfs/subscription-tracker/pull/73) |
+
+## Этап 6. Сборка в Docker
+
+Проект запускается одной командой из папки проекта. Нужен только Docker с `docker compose`, Python и PostgreSQL ставить не надо:
+
+`docker compose up --build`
+
+Сайт открывается на http://localhost:8000. Остановить: Ctrl+C. Удалить контейнеры вместе с данными базы: `docker compose down -v`.
+
+| Контейнер | Что делает |
+|---|---|
+| `db` | PostgreSQL 17, данные хранятся в томе `pgdata` и не пропадают после перезапуска |
+| `migrate` | создает таблицы командой `alembic upgrade head` и завершается |
+| `web` | сервер и страницы сайта на порту 8000 |
+| `worker` | фоновая задача: курсы раз в час и раз в сутки, запись списаний |
+| `db-test` | отдельная база только для тестов, хранится в памяти, каждый запуск начинается с чистой базы |
+| `tests` | unit и интеграционные тесты, отчет в консоли и в файле `reports/report.xml` |
+
+Порядок запуска задает `depends_on`: `migrate` ждет, пока база ответит на проверку `pg_isready`, а `web` и `worker` ждут, пока `migrate` закончится без ошибок. Тесты работают со своей базой `db-test` и основную не трогают. Запустить только тесты: `docker compose run --rm tests`.
+
+Все контейнеры, кроме баз, собираются из одного образа по `Dockerfile`: Python 3.12, библиотеки из `requirements.txt` и код проекта. Файл `.env` в образ не попадает (`.dockerignore`), адрес базы задается в `docker-compose.yml`. Пароль `postgres` там только для баз внутри Docker.
+
+### Проверка в GitHub Actions
+
+Файл `.github/workflows/docker.yml` на каждый push и pull request собирает образ, поднимает базу, миграции, сервер и фоновую задачу, проверяет, что отвечают `/health`, страница входа и `main.js`, запускает тесты в контейнере и сохраняет отчет у запуска в **Artifacts** под именем `test-report`. Состояние видно по значку Docker в начале README.
+
+### Кто что сделал
+
+| Задача | Кто | PR |
+|---|---|---|
+| Dockerfile | Мирослав | [#70](https://github.com/rabbitdfs/subscription-tracker/pull/70) |
+| docker compose: база, миграции, сервер и фоновая задача | Никита | [#74](https://github.com/rabbitdfs/subscription-tracker/pull/74) |
+| Тесты в Docker | Мирослав | [#76](https://github.com/rabbitdfs/subscription-tracker/pull/76) |
