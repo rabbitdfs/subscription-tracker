@@ -12,5 +12,6 @@ jobs:
       - run: docker compose build
       - run: docker compose up -d web worker
       - run: curl -f --retry 15 --retry-all-errors --retry-delay 2 http://localhost:8000/health
+      - run: docker compose run --rm tests
       - if: always()
         run: docker compose logs

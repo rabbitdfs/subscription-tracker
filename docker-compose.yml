@@ -39,5 +39,28 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  db-test:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: subscriptions_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
+  tests:
+    build: .
+    command: pytest -v --junitxml=reports/report.xml
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@db-test:5432/subscriptions_test
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      db-test:
+        condition: service_healthy
+
 volumes:
   pgdata:
