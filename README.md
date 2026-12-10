@@ -691,3 +691,4 @@ flowchart LR
 | Dockerfile | Мирослав | [#70](https://github.com/rabbitdfs/subscription-tracker/pull/70) |
 | docker compose: база, миграции, сервер и фоновая задача | Никита | [#74](https://github.com/rabbitdfs/subscription-tracker/pull/74) |
 | Тесты в Docker | Мирослав | [#76](https://github.com/rabbitdfs/subscription-tracker/pull/76) |
+| Проверка сайта и отчет тестов в GitHub Actions | Артём | [#78](https://github.com/rabbitdfs/subscription-tracker/pull/78) |
